@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arte y Diseño - ArtNest</title>
+    <style>
+        :root{
+            --primary-color:#FFA500;
+            --secondary-color:#0A192F;
+            --text-color-dark:#333;
+            --border-color:#dddddd;
+            --bg:#ffffff;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text-color-dark);line-height:1.6}
+        .container{max-width:1200px;margin:0 auto;padding:0 20px}
+
+        /* HEADER / MENU */
+        .main-header {
+            background: var(--secondary-color);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        .main-header .container {
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:16px;
+            padding:12px 0;
+        }
+        .logo{font-weight:700;color:#fff;text-decoration:none;font-size:1.1rem}
+        .main-nav ul{list-style:none;display:flex;gap:18px;margin:0;padding:0;align-items:center}
+        .main-nav a{color:#fff;text-decoration:none;font-weight:600;padding:6px 4px;border-bottom:2px solid transparent;transition:color .18s, border-color .18s}
+        .main-nav a:hover,.main-nav a.active{color:var(--primary-color);border-bottom-color:var(--primary-color)}
+
+        /* HERO */
+        .hero-section{background:#f5f6f8;padding:34px 0;margin-bottom:18px;border-bottom:1px solid #ececec}
+        .hero-section h1{margin:0;font-size:28px;color:var(--secondary-color)}
+        .hero-section p{margin-top:8px;color:#555}
+
+        /* VIDEO PROFILES */
+        .video-profiles{padding:40px 0}
+        .videos-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+        .video-card{background:#fff;border:1px solid var(--border-color);border-radius:8px;padding:12px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.04);position:relative;display:flex;flex-direction:column;height:100%}
+        .video-thumb{width:100%;height:160px;object-fit:cover;border-radius:6px;cursor:pointer;display:block}
+        .video-title{font-weight:700;margin:10px 0 6px;color:var(--secondary-color)}
+        .video-bio{font-size:.95rem;color:#555;margin-bottom:10px;min-height:40px;flex-grow:1}
+        .actions{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:auto}
+        .play-btn{background:var(--primary-color);color:#111;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:700}
+        .contact-btn{background:#0A84FF;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;font-weight:700}
+        .delete-btn{position:absolute;top:8px;right:8px;background:#ff4d4d;color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer;display:none}
+
+        /* Contact popup (floating) */
+        .contact-popup{
+            position:absolute;
+            left:50%;
+            top: -12px;
+            transform: translate(-50%,-100%);
+            width: 260px;
+            background:#fff;
+            color:#111;
+            border:1px solid var(--border-color);
+            box-shadow:0 10px 24px rgba(0,0,0,0.14);
+            border-radius:8px;
+            padding:10px;
+            display:none;
+            z-index:60;
+        }
+        .contact-popup.open{display:block}
+        .contact-popup .close-small{position:absolute;top:6px;right:8px;background:transparent;border:none;font-size:18px;cursor:pointer;color:#666}
+        .contact-popup img{width:48px;height:48px;object-fit:cover;border-radius:6px;float:left;margin-right:8px}
+        .contact-popup .info{overflow:hidden}
+        .contact-popup .info h4{margin:0;font-size:0.95rem}
+        .contact-popup .info p{margin:4px 0;font-size:0.85rem;color:#555}
+        .contact-popup .info a{display:inline-block;margin-top:6px;font-weight:700;color:var(--primary-color);text-decoration:none}
+
+        .add-profile-form{margin-top:18px;display:grid;gap:8px;max-width:760px}
+        .add-profile-form input{padding:10px;border:1px solid var(--border-color);border-radius:6px}
+        .add-profile-form button{padding:10px 14px;border-radius:6px;border:none;background:var(--primary-color);cursor:pointer;font-weight:700}
+
+        /* MODAL */
+        .video-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.65);z-index:2000;padding:20px}
+        .video-modal.open{display:flex}
+        .video-modal .modal-content{width:clamp(300px,90vw,1000px);background:#000;border-radius:8px;padding:12px}
+        .video-modal video,.video-modal iframe{width:100%;height:auto;border-radius:6px;background:#000}
+        .video-modal .close{color:#fff;background:transparent;border:none;font-size:28px;cursor:pointer;float:right;margin-bottom:6px}
+
+        footer{background:#0f172a;color:#fff;padding:20px 0;margin-top:30px}
+        .footer-inner{max-width:1200px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+        .admin-footer-btn{background:#222;color:#fff;padding:8px 12px;border-radius:6px;border:none;cursor:pointer}
+
+        @media (max-width:860px){ .main-nav ul{gap:10px;flex-wrap:wrap} }
+        @media (max-width:480px){ .video-thumb{height:120px} .contact-popup{left:50%;width:85vw;transform:translate(-50%,-105%)} }
+    </style>
+</head>
+<body>
+<header class="main-header">
+    <div class="container">
+        <a class="logo" href="index.html">ArtNest</a>
+
+        <nav class="main-nav" aria-label="Navegación principal">
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="index.html">Servicios</a></li>
+                <li><a href="index.html#about">Acerca</a></li>
+                <li><a href="#videoProfiles">Perfiles</a></li>
+                <li><a href="contacto.html">Contacto</a></li>
+            </ul>
+        </nav>
+
+        <div style="width:10px"></div>
+    </div>
+</header>
+
+    <!-- HERO -->
+    <section class="hero-section">
+        <div class="container">
+            <h1>Arte y Diseño</h1>
+            <p>Soluciones digitales a medida para creadores</p>
+        </div>
+    </section>
+
+    <main class="container">
+        <!-- Perfiles -->
+        <section class="video-profiles" id="videoProfiles">
+            <h2>Perfiles</h2>
+
+            <div class="videos-grid" id="videosGrid">
+                <div class="video-card" data-name="Artista Nombre 1" data-bio="Ilustración digital." data-video="videos/video1.mp4" data-thumb="thumb1.jpg">
+                    <button class="delete-btn" aria-label="Eliminar perfil">Eliminar</button>
+                    <img class="video-thumb" src="thumb1.jpg" alt="Perfil 1" data-video="videos/video1.mp4">
+                    <div class="video-title">Artista Nombre 1</div>
+                    <div class="video-bio">Ilustración digital.</div>
+                    <div class="actions">
+                        <button class="play-btn" data-video="videos/video1.mp4">Ver perfil</button>
+                        <button class="contact-btn" aria-label="Contacto">Contacto</button>
+                    </div>
+                    <div class="contact-popup" aria-hidden="true" role="dialog"></div>
+                </div>
+
+                <div class="video-card" data-name="Artista Nombre 2" data-bio="Motion graphics." data-video="videos/video2.mp4" data-thumb="thumb2.jpg">
+                    <button class="delete-btn" aria-label="Eliminar perfil">Eliminar</button>
+                    <img class="video-thumb" src="thumb2.jpg" alt="Perfil 2" data-video="videos/video2.mp4">
+                    <div class="video-title">Artista Nombre 2</div>
+                    <div class="video-bio">Motion graphics.</div>
+                    <div class="actions">
+                        <button class="play-btn" data-video="videos/video2.mp4">Ver perfil</button>
+                        <button class="contact-btn" aria-label="Contacto">Contacto</button>
+                    </div>
+                    <div class="contact-popup" aria-hidden="true" role="dialog"></div>
+                </div>
+            </div>
+
+            <form id="addProfileForm" class="add-profile-form" novalidate>
+                <h3>Añadir tu perfil</h3>
+                <input id="p-name" type="text" placeholder="Nombre" required>
+                <input id="p-bio" type="text" placeholder="Breve descripción / especialidad">
+                
+                <!-- INPUT PARA IMAGEN -->
+                <div style="display:flex;gap:10px;align-items:center">
+                    <input id="p-thumb" type="url" placeholder="URL miniatura o selecciona archivo" style="flex:1">
+                    <button type="button" id="selectThumbBtn" style="background:#666;color:#fff;padding:10px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:700">📁 Imagen</button>
+                    <input id="thumbFileInput" type="file" accept="image/*" style="display:none">
+                </div>
+
+                <!-- INPUT PARA VIDEO -->
+                <div style="display:flex;gap:10px;align-items:center">
+                    <input id="p-video" type="url" placeholder="URL de video o selecciona archivo" style="flex:1" required>
+                    <button type="button" id="selectVideoBtn" style="background:#666;color:#fff;padding:10px 14px;border-radius:6px;border:none;cursor:pointer;font-weight:700">📁 Video</button>
+                    <input id="videoFileInput" type="file" accept="video/*" style="display:none">
+                </div>
+
+                <div style="display:flex;gap:10px;align-items:center">
+                    <button type="submit">Suscribirme</button>
+                    <span id="addProfileMsg" style="color:green;display:none;font-weight:700">Perfil agregado</span>
+                </div>
+                <small style="color:#666">Los perfiles se guardan en este navegador (localStorage).</small>
+            </form>
+        </section>
+    </main>
+
+    <!-- Modal -->
+    <div class="video-modal" id="videoModal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true">
+            <button class="close" id="closeModal" aria-label="Cerrar">&times;</button>
+            <video id="modalVideo" controls playsinline preload="metadata"></video>
+        </div>
+    </div>
+
+    <!-- FOOTER con botón Admin al final -->
+    <footer>
+        <div class="footer-inner">
+            <div>&copy; 2025 ArtNest</div>
+            <div>
+                <button id="adminToggleFooter" class="admin-footer-btn">Activar Admin</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        (function () {
+            // ✅ CLAVE ÚNICA PARA ESTA PÁGINA
+            const STORAGE_KEY = 'artnest_profiles_arte_diseno';
+            const videosGrid = document.getElementById('videosGrid');
+            const addForm = document.getElementById('addProfileForm');
+            const msg = document.getElementById('addProfileMsg');
+            const modal = document.getElementById('videoModal');
+            const modalVideo = document.getElementById('modalVideo');
+            const closeBtn = document.getElementById('closeModal');
+            const adminBtn = document.getElementById('adminToggleFooter');
+
+            // Seleccionadores de archivos
+            const selectThumbBtn = document.getElementById('selectThumbBtn');
+            const thumbFileInput = document.getElementById('thumbFileInput');
+            const selectVideoBtn = document.getElementById('selectVideoBtn');
+            const videoFileInput = document.getElementById('videoFileInput');
+            const pThumbInput = document.getElementById('p-thumb');
+            const pVideoInput = document.getElementById('p-video');
+
+            const ADMIN_PASSWORD = 'admin123';
+            let adminMode = false;
+
+            function escapeHtml(s){ return String(s || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+            function createCard(data, save = false){
+                const card = document.createElement('div');
+                card.className = 'video-card';
+                card.dataset.name = data.name || '';
+                card.dataset.bio = data.bio || '';
+                card.dataset.video = data.video || '';
+                card.dataset.thumb = data.thumb || '';
+                card.innerHTML = `
+                    <button class="delete-btn" aria-label="Eliminar perfil">Eliminar</button>
+                    <img class="video-thumb" src="${escapeHtml(data.thumb || 'thumb-default.jpg')}" alt="${escapeHtml(data.name)}" data-video="${escapeHtml(data.video)}">
+                    <div class="video-title">${escapeHtml(data.name)}</div>
+                    <div class="video-bio">${escapeHtml(data.bio || '')}</div>
+                    <div class="actions">
+                        <button class="play-btn" data-video="${escapeHtml(data.video)}">Ver perfil</button>
+                        <button class="contact-btn" aria-label="Contacto">Contacto</button>
+                    </div>
+                    <div class="contact-popup" aria-hidden="true" role="dialog"></div>
+                `;
+                const del = card.querySelector('.delete-btn');
+                del.addEventListener('click', ()=> handleDelete(card));
+                videosGrid.appendChild(card);
+                updateDeleteButtonsVisibility();
+                if(save) saveProfile(data);
+            }
+
+            function loadProfiles(){
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if(!raw) return;
+                    const arr = JSON.parse(raw);
+                    arr.forEach(d => createCard(d, false));
+                } catch(e){ console.error('loadProfiles', e); }
+            }
+
+            function saveProfile(profile){
+                const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                arr.push(profile);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+            }
+
+            function removeProfileFromStorage(profile){
+                try {
+                    const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+                    const idx = arr.findIndex(p => p.name === profile.name && p.video === profile.video);
+                    if(idx > -1){
+                        arr.splice(idx,1);
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+                    }
+                } catch(e){ console.error(e); }
+            }
+
+            function convertYoutubeToEmbed(url){
+                try{
+                    const u = new URL(url);
+                    let id='';
+                    if(u.hostname.includes('youtu.be')) id = u.pathname.slice(1);
+                    else id = u.searchParams.get('v') || '';
+                    return 'https://www.youtube.com/embed/' + id + '?autoplay=1';
+                }catch(e){ return url; }
+            }
+
+            function openVideo(src){
+                if(!src) return;
+                if(/youtube\.com|youtu\.be/.test(src)){
+                    const parent = modal.querySelector('.modal-content');
+                    const oldI = parent.querySelector('iframe'); if(oldI) oldI.remove();
+                    modalVideo.style.display = 'none';
+                    const iframe = document.createElement('iframe');
+                    iframe.src = src.includes('embed') ? src : convertYoutubeToEmbed(src);
+                    iframe.width = '100%'; iframe.height = '480'; iframe.setAttribute('frameborder','0');
+                    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+                    parent.appendChild(iframe);
+                    modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+                } else {
+                    const parent = modal.querySelector('.modal-content');
+                    const oldI = parent.querySelector('iframe'); if(oldI) oldI.remove();
+                    modalVideo.style.display = 'block';
+                    modalVideo.src = src;
+                    modal.classList.add('open'); modal.setAttribute('aria-hidden','false');
+                    modalVideo.currentTime = 0;
+                    modalVideo.play().catch(()=>{});
+                }
+            }
+
+            function closeVideo(){
+                modalVideo.pause();
+                modalVideo.removeAttribute('src');
+                modalVideo.load();
+                const parent = modal.querySelector('.modal-content');
+                const iframe = parent.querySelector('iframe'); if(iframe) iframe.remove();
+                modal.classList.remove('open'); modal.setAttribute('aria-hidden','true');
+            }
+
+            function handleDelete(card){
+                if(!adminMode){ alert('Función disponible solo en modo administrador.'); return; }
+                const name = card.dataset.name || card.querySelector('.video-title')?.textContent || '';
+                if(!confirm(`Eliminar el perfil "${name}"?`)) return;
+                const profile = { name: card.dataset.name, video: card.dataset.video };
+                removeProfileFromStorage(profile);
+                card.remove();
+            }
+
+            function updateDeleteButtonsVisibility(){
+                document.querySelectorAll('.video-card .delete-btn').forEach(btn=>{
+                    btn.style.display = adminMode ? 'inline-block' : 'none';
+                });
+            }
+
+            function normalizeExistingCards(){
+                document.querySelectorAll('#videosGrid .video-card').forEach(card=>{
+                    const thumbEl = card.querySelector('.video-thumb');
+                    const titleEl = card.querySelector('.video-title');
+                    const bioEl = card.querySelector('.video-bio');
+                    card.dataset.name = card.dataset.name || (titleEl ? titleEl.textContent.trim() : '');
+                    card.dataset.video = card.dataset.video || (thumbEl ? thumbEl.dataset.video || '' : '');
+                    card.dataset.thumb = card.dataset.thumb || (thumbEl ? thumbEl.src || '' : '');
+                    card.dataset.bio = card.dataset.bio || (bioEl ? bioEl.textContent.trim() : '');
+                    if(!card.querySelector('.delete-btn')){
+                        const d = document.createElement('button');
+                        d.className = 'delete-btn';
+                        d.textContent = 'Eliminar';
+                        d.setAttribute('aria-label','Eliminar perfil');
+                        d.addEventListener('click', ()=> handleDelete(card));
+                        card.insertBefore(d, card.firstChild);
+                    }
+                    if(!card.querySelector('.contact-popup')){
+                        const popup = document.createElement('div');
+                        popup.className = 'contact-popup';
+                        popup.setAttribute('aria-hidden','true');
+                        popup.setAttribute('role','dialog');
+                        card.appendChild(popup);
+                    }
+                    if(!card.querySelector('.contact-btn')){
+                        const actions = card.querySelector('.actions') || document.createElement('div');
+                        actions.className = 'actions';
+                        const cb = document.createElement('button');
+                        cb.className = 'contact-btn';
+                        cb.textContent = 'Contacto';
+                        actions.appendChild(cb);
+                        card.appendChild(actions);
+                    }
+                });
+                updateDeleteButtonsVisibility();
+            }
+
+            // Delegación para play buttons / thumbs / contact
+            videosGrid.addEventListener('click', function(e){
+                const el = e.target;
+                if(el.matches('.play-btn') || el.matches('.video-thumb')){
+                    const src = el.dataset.video || el.getAttribute('data-video') || el.closest('.video-card')?.dataset.video;
+                    openVideo(src);
+                    return;
+                }
+                if(el.matches('.contact-btn')){
+                    const card = el.closest('.video-card');
+                    if(card) toggleContact(card);
+                    return;
+                }
+                if(el.matches('.close-small')){
+                    const card = el.closest('.video-card');
+                    if(card) closeContact(card);
+                    return;
+                }
+            });
+
+            function showContact(card){
+                const popup = card.querySelector('.contact-popup');
+                if(!popup) return;
+                const name = card.dataset.name || card.querySelector('.video-title')?.textContent || '';
+                const bio = card.dataset.bio || card.querySelector('.video-bio')?.textContent || '';
+                const thumb = card.dataset.thumb || card.querySelector('.video-thumb')?.src || '';
+                const video = card.dataset.video || '';
+                popup.innerHTML = `
+                    <button class="close-small" aria-label="Cerrar">&times;</button>
+                    <img src="${escapeHtml(thumb || 'thumb-default.jpg')}" alt="${escapeHtml(name)}">
+                    <div class="info">
+                        <h4>${escapeHtml(name)}</h4>
+                        <p>${escapeHtml(bio)}</p>
+                        <a href="${escapeHtml(video)}" target="_blank" rel="noopener">Ver video / perfil</a>
+                    </div>
+                `;
+                popup.classList.add('open');
+                popup.setAttribute('aria-hidden','false');
+            }
+
+            function closeContact(card){
+                const popup = card.querySelector('.contact-popup');
+                if(!popup) return;
+                popup.classList.remove('open');
+                popup.setAttribute('aria-hidden','true');
+            }
+
+            function toggleContact(card){
+                const popup = card.querySelector('.contact-popup');
+                if(!popup) return;
+                if(popup.classList.contains('open')) closeContact(card);
+                else {
+                    document.querySelectorAll('.contact-popup.open').forEach(p=>{ p.classList.remove('open'); p.setAttribute('aria-hidden','true'); });
+                    showContact(card);
+                }
+            }
+
+            // Close popups when clicking outside or pressing Escape
+            document.addEventListener('click', function(e){
+                if(e.target.closest('.contact-popup') || e.target.closest('.contact-btn')) return;
+                document.querySelectorAll('.contact-popup.open').forEach(p=>{ p.classList.remove('open'); p.setAttribute('aria-hidden','true'); });
+            });
+
+            document.addEventListener('keydown', function(e){
+                if(e.key === 'Escape') {
+                    document.querySelectorAll('.contact-popup.open').forEach(p=>{ p.classList.remove('open'); p.setAttribute('aria-hidden','true'); });
+                    if(modal.classList.contains('open')) closeVideo();
+                }
+            });
+
+            // BOTONES DE ARCHIVO - IMAGEN
+            selectThumbBtn.addEventListener('click', (e)=>{
+                e.preventDefault();
+                thumbFileInput.click();
+            });
+
+            thumbFileInput.addEventListener('change', (e)=>{
+                const file = e.target.files[0];
+                if(file){
+                    const reader = new FileReader();
+                    reader.onload = (evt)=>{
+                        pThumbInput.value = evt.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // BOTONES DE ARCHIVO - VIDEO
+            selectVideoBtn.addEventListener('click', (e)=>{
+                e.preventDefault();
+                videoFileInput.click();
+            });
+
+            videoFileInput.addEventListener('change', (e)=>{
+                const file = e.target.files[0];
+                if(file){
+                    const reader = new FileReader();
+                    reader.onload = (evt)=>{
+                        pVideoInput.value = evt.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Add profile form
+            addForm.addEventListener('submit', function(e){
+                e.preventDefault();
+                const name = document.getElementById('p-name').value.trim();
+                const bio = document.getElementById('p-bio').value.trim();
+                const thumb = document.getElementById('p-thumb').value.trim();
+                const video = document.getElementById('p-video').value.trim();
+                if(!name || !video){ alert('Nombre y URL de video son obligatorios.'); return; }
+                const profile = { name, bio, thumb, video };
+                createCard(profile, true);
+                msg.style.display = 'inline-block';
+                setTimeout(()=> msg.style.display = 'none', 2000);
+                addForm.reset();
+                setTimeout(()=> videosGrid.lastElementChild.scrollIntoView({behavior:'smooth', block:'center'}), 200);
+            });
+
+            // Admin toggle in footer
+            adminBtn.addEventListener('click', ()=>{
+                if(!adminMode){
+                    const pass = prompt('Contraseña de administrador:');
+                    if(pass !== ADMIN_PASSWORD){ alert('Contraseña incorrecta'); return; }
+                    adminMode = true;
+                    adminBtn.textContent = 'Salir Admin';
+                } else {
+                    adminMode = false;
+                    adminBtn.textContent = 'Activar Admin';
+                }
+                updateDeleteButtonsVisibility();
+            });
+
+            // Modal controls
+            closeBtn.addEventListener('click', closeVideo);
+            modal.addEventListener('click', (e)=>{ if(e.target === modal) closeVideo(); });
+            window.addEventListener('pagehide', ()=> closeVideo());
+
+            // init
+            normalizeExistingCards();
+            loadProfiles();
+        })();
+    </script>
+
+</body>
+</html>
